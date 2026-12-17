@@ -9,6 +9,17 @@ class InvoicesController < ApplicationController
   def show
     @client = @invoice.client
 
+    @currency = params[:currency] == "JPY" ? "JPY" : "USD"
+    @yen_rate = nil
+    if @currency == "JPY"
+      begin
+        @yen_rate = CurrencyConverter.yen_rate
+      rescue CurrencyConverter::Error
+        @currency = "USD"
+        @rate_notice = "Yen rate is unavailable right now, so amounts are shown in USD."
+      end
+    end
+
     @line_items = (
       @invoice.line_items.joins(:product).where("products.price_cents != 0") +
       @invoice.line_items.joins(:service).where("services.price_cents != 0")

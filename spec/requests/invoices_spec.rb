@@ -34,6 +34,45 @@ RSpec.describe "Invoices", type: :request do
     end
   end
 
+  describe "get /invoices/:id with currency" do
+    it "shows amounts in yen using the converted rate" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_return(150.0)
+
+      get invoice_path(invoice, currency: "JPY")
+
+      expect(response.body).to include("Show in $")
+      expect(response.body).to include("Rate: 1 USD = 150¥")
+      expect(response.body).not_to include("$0.")
+    end
+
+    it "falls back to USD when the rate service is down" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_raise(CurrencyConverter::Error, "down")
+
+      get invoice_path(invoice, currency: "JPY")
+
+      expect(response.body).to include("Show in ¥")
+      expect(response.body).to include("Yen rate is unavailable right now")
+    end
+
+    it "shows the USD fallback banner when the rate feed is unreachable" do
+      allow_any_instance_of(Net::HTTP).to receive(:get).and_raise(SocketError, "down")
+
+      get invoice_path(invoice, currency: "JPY")
+
+      expect(response.body).to include("Yen rate is unavailable right now")
+      expect(response.body).to include("Show in ¥")
+      expect(response.body).not_to include("Rate: 1 USD")
+      expect(response.body).to match(/\$\d/)
+    end
+
+    it "shows USD by default with a toggle to yen" do
+      get invoice_path(invoice)
+
+      expect(response.body).to include("Show in ¥")
+      expect(response.body).not_to include("Rate: 1 USD")
+    end
+  end
+
   describe "get /invoices/new" do
     subject { get new_invoice_path }
 
