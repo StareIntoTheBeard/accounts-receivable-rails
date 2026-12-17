@@ -42,3 +42,30 @@ RSpec.describe InvoicesHelper, type: :helper do
     end
   end
 end
+
+RSpec.describe InvoicesHelper, type: :helper do
+  describe "#line_total" do
+    it "rounds the unit price to whole yen before multiplying by quantity" do
+      # $40.00 at 162.11 yen/USD is 6484.4 yen per unit; 6484 x 40 = 259360
+      expect(helper.line_total(4000, 40, "JPY", 162.11)).to eq("259360¥")
+    end
+
+    it "uses the USD format when the currency is USD" do
+      expect(helper.line_total(8000, 40, "USD", 162.11)).to eq("$3200.00")
+    end
+
+    it "falls back to USD when JPY is requested without a rate" do
+      expect(helper.line_total(8000, 40, "JPY", nil)).to eq("$3200.00")
+    end
+  end
+
+  describe "#invoice_total" do
+    it "shows the precomputed yen total" do
+      expect(helper.invoice_total(160_000, 259_360, "JPY", 162.11)).to eq("259360¥")
+    end
+
+    it "shows the USD total when the currency is USD" do
+      expect(helper.invoice_total(160_000, 259_360, "USD", nil)).to eq("$1600.00")
+    end
+  end
+end

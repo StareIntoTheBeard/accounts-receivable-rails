@@ -68,7 +68,7 @@
                 <td class="<%= td_css %>"><%= line_item.product.name %></td>
                 <td class="<%= td_css %>"><%= money(line_item.price_override_cents || line_item.product.price_cents, @currency, @yen_rate) %></td>
                 <td class="<%= td_css %>"><%= line_item.quantity %></td>
-                <td class="<%= td_css %>"><%= money((line_item.price_override_cents || line_item.product.price_cents) * line_item.quantity, @currency, @yen_rate) %></td>
+                <td class="<%= td_css %>"><%= line_total((line_item.price_override_cents || line_item.product.price_cents), line_item.quantity, @currency, @yen_rate) %></td>
               </tr>
             <% end %>
 
@@ -81,7 +81,7 @@
                 <td class="<%= td_css %>"><%= line_item.service.name %></td>
                 <td class="<%= td_css %>"><%= money(line_item.price_override_cents || line_item.service.price_cents, @currency, @yen_rate) %></td>
                 <td class="<%= td_css %>"><%= line_item.quantity %></td>
-                <td class="<%= td_css %>"><%= money((line_item.price_override_cents || line_item.service.price_cents) * line_item.quantity, @currency, @yen_rate) %></td>
+                <td class="<%= td_css %>"><%= line_total((line_item.price_override_cents || line_item.service.price_cents), line_item.quantity, @currency, @yen_rate) %></td>
               </tr>
             <% end %>
           </tbody>
@@ -89,7 +89,7 @@
             <tr>
               <th scope="row" colspan="4" class="hidden pl-6 pr-3 pt-4 pb-4 text-right text-sm font-semibold text-gray-900 sm:table-cell md:pl-0">Total</th>
               <th scope="row" class="pl-4 pr-3 pt-4 text-left text-sm font-semibold text-gray-900 sm:hidden">Total</th>
-              <td class="pl-3 pt-4 pb-4 text-left text-sm font-semibold text-gray-900 sm:pr-6 md:pr-0 "><%= money(@total, @currency, @yen_rate) %></td>
+              <td class="pl-3 pt-4 pb-4 text-left text-sm font-semibold text-gray-900 sm:pr-6 md:pr-0 "><%= invoice_total(@total, @yen_total, @currency, @yen_rate) %></td>
             </tr>
           </tfoot>
         </table>

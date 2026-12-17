@@ -77,6 +77,19 @@ RSpec.describe "Invoices", type: :request do
       expect(response.body.scan("15000¥").size).to be >= 2
     end
 
+    it "rounds each unit price to whole yen before multiplying by quantity" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_return(162.11)
+      priced = create(:service, name: "Rounding work", price_cents: 4000)
+      invoice = create(:invoice, client: client, line_items: [build(:line_item, service: priced, quantity: 40)])
+
+      get invoice_path(invoice, currency: "JPY")
+
+      # unit 6484.4 -> 6484 yen; subtotal and total are 6484 x 40 = 259360, not 259376
+      expect(response.body).to include("6484¥")
+      expect(response.body.scan("259360¥").size).to be >= 2
+      expect(response.body).not_to include("259376¥")
+    end
+
     it "shows USD by default with a toggle to yen" do
       get invoice_path(invoice)
 

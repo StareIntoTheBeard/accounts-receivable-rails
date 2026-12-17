@@ -8,6 +8,11 @@ class CurrencyConverter
   RATES_URL = URI("https://open.er-api.com/v6/latest/USD")
 
   # Yen per 1 USD, fetched on every call (no cache).
+  # Converts USD cents to whole yen. Rounding happens per unit price, before quantity is applied.
+  def self.to_yen(cents, yen_rate)
+    (cents * yen_rate / 100.0).round
+  end
+
   def self.yen_rate
     fetch_yen_rate
   end

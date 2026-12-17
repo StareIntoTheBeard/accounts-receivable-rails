@@ -21,6 +21,16 @@ RSpec.describe CurrencyConverter do
     expect(described_class.yen_rate).to eq(162.110275)
   end
 
+  describe ".to_yen" do
+    it "converts cents to whole yen" do
+      expect(described_class.to_yen(100_000, 162.11)).to eq(162_110)
+    end
+
+    it "rounds to the nearest whole yen" do
+      expect(described_class.to_yen(4000, 162.110275)).to eq(6484)
+    end
+  end
+
   it "raises Error on a non-success HTTP status" do
     response = Net::HTTPServiceUnavailable.new("1.1", "503", "Service Unavailable")
     stub_feed(response)
