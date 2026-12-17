@@ -65,6 +65,18 @@ RSpec.describe "Invoices", type: :request do
       expect(response.body).to match(/\$\d/)
     end
 
+    it "converts price overrides and the total to yen" do
+      allow(CurrencyConverter).to receive(:yen_rate).and_return(150.0)
+      priced = create(:service, name: "Priced work", price_cents: 8000)
+      invoice = create(:invoice, client: client, line_items: [build(:line_item, service: priced, quantity: 2, price_override_cents: 5000)])
+
+      get invoice_path(invoice, currency: "JPY")
+
+      # override 5000 cents -> 7500 yen per unit; 2 units -> 15000 yen subtotal and total
+      expect(response.body).to include("7500¥")
+      expect(response.body.scan("15000¥").size).to be >= 2
+    end
+
     it "shows USD by default with a toggle to yen" do
       get invoice_path(invoice)
 

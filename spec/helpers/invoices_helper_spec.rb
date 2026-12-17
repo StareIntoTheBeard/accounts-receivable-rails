@@ -18,3 +18,27 @@ RSpec.describe InvoicesHelper, type: :helper do
     end
   end
 end
+
+RSpec.describe InvoicesHelper, type: :helper do
+  describe "#money" do
+    it "uses the USD format by default" do
+      expect(helper.money(12345)).to eq("$123.45")
+    end
+
+    it "uses the USD format when the currency is USD" do
+      expect(helper.money(12345, "USD", 150.0)).to eq("$123.45")
+    end
+
+    it "formats JPY as whole yen with the sign after the amount and no commas" do
+      expect(helper.money(100000, "JPY", 162.11)).to eq("162110¥")
+    end
+
+    it "has no thousands separators for large yen amounts" do
+      expect(helper.money(10_000_000, "JPY", 150.0)).to eq("15000000¥")
+    end
+
+    it "falls back to USD when JPY is requested without a rate" do
+      expect(helper.money(12345, "JPY", nil)).to eq("$123.45")
+    end
+  end
+end
